@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalkulator Saluran Trapesium (Manning)</title>
+<style>
+  /* Lembar hitung: kertas terang, tinta gelap, abu beton untuk dinding, teal hanya untuk air dan jawaban utama. */
+  :root {
+    --kertas: #f4f2ec;
+    --bidang: #ffffff;
+    --tinta: #17211f;
+    --redup: #4f5b57;
+    --garis: #c9c4b8;
+    --beton: #8d877a;
+    --air: #0f6e73;
+    --air-muda: #cfe6e5;
+    --salah: #9b2c1d;
+    /* Bahnschrift mengikuti huruf DIN pada gambar teknik. */
+    --huruf-judul: Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif;
+    --huruf-isi: "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    background: var(--kertas);
+    color: var(--tinta);
+    font: 1rem/1.55 var(--huruf-isi);
+    font-variant-numeric: tabular-nums;
+  }
+  header, main, footer { max-width: 40rem; margin: 0 auto; padding: 0 1rem; }
+  header { padding-top: 2rem; }
+  h1 { margin: 0 0 .4rem; font: 600 1.9rem/1.15 var(--huruf-judul); }
+  h2 { margin: 2.5rem 0 .75rem; font: 600 1.25rem var(--huruf-judul); }
+  p { margin: 0 0 .5rem; }
+  .redup { color: var(--redup); }
+
+  fieldset { border: 0; margin: 1.5rem 0 0; padding: 0; }
+  legend { padding: 0; margin-bottom: .4rem; font-weight: 600; }
+  .mode { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .mode label {
+    display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 .9rem;
+    background: var(--bidang); border: 1px solid var(--garis); border-radius: 4px; cursor: pointer;
+  }
+  .mode label:hover { border-color: var(--tinta); }
+  .mode label:has(input:checked) { border: 2px solid var(--tinta); font-weight: 600; }
+  input[type="radio"] { accent-color: var(--tinta); cursor: pointer; }
+
+  .jawaban { margin-top: 1.5rem; background: var(--bidang); border: 1px solid var(--garis); border-radius: 4px; padding: 1rem; }
+  .utama { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; }
+  .utama span { color: var(--redup); }
+  .utama strong { font: 600 2.75rem/1.1 var(--huruf-judul); color: var(--air); overflow-wrap: anywhere; }
+  .pesan { color: var(--salah); font-weight: 600; }
+  svg { display: block; width: 100%; height: auto; margin-top: .75rem; }
+  svg text { font: 16px var(--huruf-isi); fill: var(--tinta); }
+  /* Gambar mengecil di HP; huruf di dalamnya dibesarkan agar tetap terbaca. */
+  @media (max-width: 30rem) { svg text { font-size: 28px; } }
+
+  .isian { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; }
+  .kolom label { display: block; margin-bottom: .2rem; }
+  .baris { display: flex; align-items: center; gap: .5rem; }
+  .kolom input {
+    width: 100%; min-width: 0; min-height: 2.75rem; padding: 0 .7rem;
+    font: inherit; color: inherit; background: var(--bidang);
+    border: 1px solid var(--beton); border-radius: 4px;
+  }
+  .kolom input:hover { border-color: var(--tinta); }
+  .kolom input[aria-invalid="true"] { border: 2px solid var(--salah); }
+  .satuan { flex: none; min-width: 2.5rem; color: var(--redup); }
+  input:focus-visible { outline: 3px solid var(--air); outline-offset: 2px; }
+
+  dl { margin: 0; border-top: 1px solid var(--garis); }
+  dl div { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid var(--garis); }
+  dt { color: var(--redup); }
+  dd { margin: 0; text-align: right; font-weight: 600; overflow-wrap: anywhere; }
+
+  .rumus { margin: 0; padding: 0; list-style: none; }
+  footer { margin-top: 2.5rem; padding-bottom: 2.5rem; }
+  footer p { border-top: 2px solid var(--tinta); padding-top: .75rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Kalkulator Saluran Trapesium (Manning)</h1>
+  <p class="redup">Hitung debit dari tinggi air, atau cari tinggi air dari debit. Koma dan titik sama-sama dibaca sebagai desimal.</p>
+</header>
+
+<main>
+  <fieldset>
+    <legend>Yang sudah diketahui</legend>
+    <div class="mode">
+      <label><input type="radio" name="mode" value="h" checked> Tinggi air diketahui</label>
+      <label><input type="radio" name="mode" value="Q"> Debit diketahui</label>
+    </div>
+  </fieldset>
+
+  <section class="jawaban" aria-live="polite">
+    <p class="utama"><span id="label-utama">Debit Q</span> <strong id="nilai-utama">-</strong></p>
+    <p class="pesan" id="pesan" hidden></p>
+    <svg id="gambar" viewBox="0 0 600 280" role="img" aria-label="Penampang melintang saluran"></svg>
+  </section>
+
+  <h2>Masukan</h2>
+  <div class="isian">
+    <div class="kolom"><label for="b">Lebar dasar b</label><div class="baris"><input id="b" inputmode="decimal" autocomplete="off" value="0,60"><span class="satuan">m</span></div></div>
+    <div class="kolom" id="kolom-h"><label for="h">Tinggi air h</label><div class="baris"><input id="h" inputmode="decimal" autocomplete="off" value="0,40"><span class="satuan">m</span></div></div>
+    <div class="kolom" id="kolom-Q" hidden><label for="Q">Debit target Q</label><div class="baris"><input id="Q" inputmode="decimal" autocomplete="off" value=""><span class="satuan">m³/s</span></div></div>
+    <div class="kolom"><label for="z">Kemiringan talud z (H:V)</label><div class="baris"><input id="z" inputmode="decimal" autocomplete="off" value="1"><span class="satuan">: 1</span></div></div>
+    <div class="kolom"><label for="S">Kemiringan dasar S</label><div class="baris"><input id="S" inputmode="decimal" autocomplete="off" value="0,001" aria-describedby="persen-S"><span class="satuan">m/m</span></div><span class="redup" id="persen-S"></span></div>
+    <div class="kolom"><label for="n">Koefisien Manning n</label><div class="baris"><input id="n" inputmode="decimal" autocomplete="off" value="0,013"><span class="satuan"></span></div></div>
+    <div class="kolom"><label for="w">Jagaan w</label><div class="baris"><input id="w" inputmode="decimal" autocomplete="off" value="0,15"><span class="satuan">m</span></div></div>
+  </div>
+
+  <h2>Hasil lengkap</h2>
+  <dl>
+    <div><dt>Tinggi air h</dt><dd id="hasil-h">-</dd></div>
+    <div><dt>Luas basah A</dt><dd id="hasil-A">-</dd></div>
+    <div><dt>Keliling basah P</dt><dd id="hasil-P">-</dd></div>
+    <div><dt>Jari-jari hidrolik R</dt><dd id="hasil-R">-</dd></div>
+    <div><dt>Kecepatan V</dt><dd id="hasil-V">-</dd></div>
+    <div><dt>Debit Q</dt><dd id="hasil-Q">-</dd></div>
+    <div><dt>Tinggi saluran H</dt><dd id="hasil-H">-</dd></div>
+  </dl>
+
+  <h2>Rumus yang dipakai</h2>
+  <ul class="rumus">
+    <li>A = (b + z h) h</li>
+    <li>P = b + 2 h √(1 + z²)</li>
+    <li>R = A / P</li>
+    <li>V = (1/n) R^(2/3) S^(1/2)</li>
+    <li>Q = V A</li>
+    <li>H = h + w, dibulatkan ke atas ke kelipatan 0,05 m</li>
+  </ul>
+</main>
+
+<footer>
+  <p>Alat bantu belajar, bukan desain siap konstruksi. Profil elevasi dan kontrol hilir tidak diperhitungkan.</p>
+</footer>
+
+<script src="hitung.js"></script>
+<script>
+(() => {
+  const el = (id) => document.getElementById(id);
+  const KUNCI = ['b', 'h', 'Q', 'z', 'S', 'n', 'w'];
+  const NAMA = {
+    b: 'lebar dasar b', h: 'tinggi air h', Q: 'debit target Q', z: 'kemiringan talud z',
+    S: 'kemiringan dasar S', n: 'koefisien Manning n', w: 'jagaan w',
+  };
+  const HASIL = { h: [3, 'm'], A: [3, 'm²'], P: [3, 'm'], R: [3, 'm'], V: [3, 'm/s'], Q: [3, 'm³/s'], H: [2, 'm'] };
+  const tulis = (kunci, nilai) => `${formatAngka(nilai, HASIL[kunci][0])} ${HASIL[kunci][1]}`;
+
+  function gambar({ b, z }, { h, H }) {
+    const s = Math.min(560 / (b + 2 * z * H), 200 / H);
+    const tengah = 300;
+    const dasar = 235;
+    const setengah = (b * s) / 2;
+    const puncak = dasar - H * s;
+    const muka = dasar - h * s;
+    const lebarAtas = setengah + z * H * s;
+    const lebarAir = setengah + z * h * s;
+    el('gambar').innerHTML = `
+      <polygon fill="var(--air-muda)" points="${tengah - lebarAir},${muka} ${tengah - setengah},${dasar} ${tengah + setengah},${dasar} ${tengah + lebarAir},${muka}"/>
+      <line x1="${tengah - lebarAir}" y1="${muka}" x2="${tengah + lebarAir}" y2="${muka}" stroke="var(--air)" stroke-width="2"/>
+      <polyline fill="none" stroke="var(--beton)" stroke-width="6" stroke-linejoin="round"
+        points="${tengah - lebarAtas},${puncak} ${tengah - setengah},${dasar} ${tengah + setengah},${dasar} ${tengah + lebarAtas},${puncak}"/>
+      <text x="8" y="28">H = ${tulis('H', H)}</text>
+      <text x="${tengah}" y="${muka - 8}" text-anchor="middle">h = ${tulis('h', h)}</text>
+      <text x="${tengah}" y="${dasar + 28}" text-anchor="middle">b = ${formatAngka(b, 2)} m</text>`;
+  }
+
+  function kosongkan(pesan) {
+    el('nilai-utama').textContent = '-';
+    for (const k of Object.keys(HASIL)) el(`hasil-${k}`).textContent = '-';
+    el('gambar').innerHTML = '';
+    el('gambar').setAttribute('hidden', '');
+    el('pesan').textContent = pesan;
+    el('pesan').hidden = false;
+  }
+
+  function hitung() {
+    const mode = document.querySelector('input[name="mode"]:checked').value;
+    el('kolom-h').hidden = mode !== 'h';
+    el('kolom-Q').hidden = mode !== 'Q';
+    el('label-utama').textContent = mode === 'h' ? 'Debit Q' : 'Tinggi air h';
+
+    const nilai = Object.fromEntries(KUNCI.map((k) => [k, bacaAngka(el(k).value)]));
+    el('persen-S').textContent = nilai.S === null ? '' : `sama dengan ${formatPersen(nilai.S)}`;
+
+    const salah = periksaMasukan(nilai, mode);
+    for (const k of KUNCI) el(k).setAttribute('aria-invalid', salah.includes(k));
+    if (salah.length) return kosongkan(`Isi atau perbaiki: ${salah.map((k) => NAMA[k]).join(', ')}.`);
+
+    const h = mode === 'h' ? nilai.h : cariTinggiAir(nilai);
+    if (h === null) return kosongkan('Tinggi air untuk debit ini tidak ditemukan. Periksa angka masukan.');
+    const r = hitungPenampang({ ...nilai, h });
+    if (r === null) return kosongkan('Angkanya di luar jangkauan hitung. Periksa angka masukan.');
+
+    const semua = { h, ...r };
+    for (const k of Object.keys(HASIL)) el(`hasil-${k}`).textContent = tulis(k, semua[k]);
+    el('nilai-utama').textContent = tulis(mode === 'h' ? 'Q' : 'h', semua[mode === 'h' ? 'Q' : 'h']);
+    el('pesan').hidden = true;
+    el('gambar').removeAttribute('hidden');
+    gambar(nilai, semua);
+  }
+
+  document.addEventListener('input', hitung);
+  hitung();
+})();
+</script>
+</body>
+</html>

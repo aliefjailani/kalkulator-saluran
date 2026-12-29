@@ -12,7 +12,8 @@ function hitungPenampang({ b, h, z, S, n, w }) {
   const R = A / P;
   const V = (1 / n) * Math.pow(R, 2 / 3) * Math.sqrt(S);
   const Q = V * A;
-  const H = bulatkanAtas(h + w);
+  // h dibulatkan ke mm seperti yang tampil di layar, agar H cocok dengan h + w yang terbaca.
+  const H = Math.max(0.05, bulatkanAtas(Math.round(h * 1000) / 1000 + w));
   const hasil = { A, P, R, V, Q, H };
   return Object.values(hasil).every(Number.isFinite) ? hasil : null;
 }

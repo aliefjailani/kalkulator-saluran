@@ -84,7 +84,7 @@
 <body>
 <header>
   <h1>Kalkulator Saluran Trapesium (Manning)</h1>
-  <p class="redup">Hitung debit dari tinggi air, atau cari tinggi air dari debit. Koma dan titik sama-sama dibaca sebagai desimal.</p>
+  <p class="redup">Hitung debit dari tinggi air, atau cari tinggi air dari debit. Koma dan titik sama-sama dibaca sebagai desimal, jadi jangan pakai pemisah ribuan.</p>
 </header>
 
 <main>
@@ -131,7 +131,7 @@
     <li>R = A / P</li>
     <li>V = (1/n) R^(2/3) S^(1/2)</li>
     <li>Q = V A</li>
-    <li>H = h + w, dibulatkan ke atas ke kelipatan 0,05 m</li>
+    <li>H = h + w (h dibulatkan ke mm), lalu dibulatkan ke atas ke kelipatan 0,05 m</li>
   </ul>
 </main>
 
@@ -167,7 +167,7 @@
         points="${tengah - lebarAtas},${puncak} ${tengah - setengah},${dasar} ${tengah + setengah},${dasar} ${tengah + lebarAtas},${puncak}"/>
       <text x="8" y="28">H = ${tulis('H', H)}</text>
       <text x="${tengah}" y="${muka - 12}" text-anchor="middle">h = ${tulis('h', h)}</text>
-      <text x="${tengah}" y="${dasar + 36}" text-anchor="middle">b = ${formatAngka(b, 2)} m</text>`;
+      <text x="${tengah}" y="${dasar + 36}" text-anchor="middle">b = ${formatAngka(b, 3)} m</text>`;
     // Kotak putih di belakang tiap label agar garis dinding tidak mencoretnya di saluran sempit.
     for (const teks of el('gambar').querySelectorAll('text')) {
       const k = teks.getBBox();
@@ -199,9 +199,9 @@
     if (salah.length) return kosongkan(`Isi atau perbaiki: ${salah.map((k) => NAMA[k]).join(', ')}.`);
 
     const h = mode === 'h' ? nilai.h : cariTinggiAir(nilai);
-    if (h === null) return kosongkan('Tinggi air untuk debit ini tidak ditemukan. Periksa angka masukan.');
+    if (h === null) return kosongkan(`Tinggi air untuk debit ini tidak ditemukan. Periksa ${NAMA.Q}, ${NAMA.b}, ${NAMA.S}, dan ${NAMA.n}.`);
     const r = hitungPenampang({ ...nilai, h });
-    if (r === null) return kosongkan('Angkanya di luar jangkauan hitung. Periksa angka masukan.');
+    if (r === null) return kosongkan(`Hasilnya di luar jangkauan hitung. Periksa ${NAMA.b}, ${NAMA[mode]}, ${NAMA.z}, ${NAMA.n}, dan ${NAMA.w}.`);
 
     const semua = { h, ...r };
     for (const k of Object.keys(HASIL)) el(`hasil-${k}`).textContent = tulis(k, semua[k]);

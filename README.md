@@ -20,7 +20,7 @@ Koma dan titik sama-sama dibaca sebagai desimal. Jangan memakai pemisah ribuan. 
 | Jari-jari hidrolik | R = A / P |
 | Kecepatan (Manning) | V = (1/n) R^(2/3) S^(1/2) |
 | Debit | Q = V A |
-| Tinggi saluran | H = h + w, dibulatkan ke atas ke kelipatan 0,05 m |
+| Tinggi saluran | H = h + w (h dibulatkan ke mm), lalu dibulatkan ke atas ke kelipatan 0,05 m |
 
 z adalah kemiringan talud (mendatar : tegak). z = 0 berarti penampang segi empat.
 

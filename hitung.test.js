@@ -70,3 +70,21 @@ test('nilai kecil tidak tampil sebagai nol', () => {
   assert.strictEqual(formatAngka(0.012, 3), '0,012');
   assert.strictEqual(formatAngka(0, 3), '0,000');
 });
+
+test('H cocok dengan h yang tampil', () => {
+  // Q = 0,3664 memberi h = 0,40003 yang tampil sebagai 0,400; H harus 0,55, bukan 0,60.
+  const h = cariTinggiAir({ ...dasar, Q: 0.3664 });
+  assert.strictEqual(formatAngka(h, 3), '0,400');
+  dekat(hitungPenampang({ ...dasar, h }).H, 0.55, 1e-9);
+  dekat(hitungPenampang({ ...dasar, h: 0.401 }).H, 0.60, 1e-9);
+});
+
+test('H tidak pernah nol', () => {
+  dekat(hitungPenampang({ ...dasar, h: 0.0003, w: 0 }).H, 0.05, 1e-9);
+});
+
+test('nilai negatif dan debit nol ditolak', () => {
+  assert.deepStrictEqual(periksaMasukan({ ...dasar, z: -1, w: -1 }, 'h'), ['z', 'w']);
+  assert.deepStrictEqual(periksaMasukan({ ...dasar, Q: 0 }, 'Q'), ['Q']);
+  assert.deepStrictEqual(periksaMasukan({ ...dasar, Q: -1 }, 'Q'), ['Q']);
+});

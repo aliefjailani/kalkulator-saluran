@@ -58,6 +58,9 @@ function periksaMasukan(nilai, mode) {
 }
 
 function formatAngka(nilai, desimal) {
+  // Di bawah 0,01 pakai 3 angka penting, agar debit saluran kecil tidak terbaca 0,000.
+  const kecil = nilai !== 0 && Math.abs(nilai) < 0.01;
+  if (kecil) desimal = Math.min(12, Math.max(desimal, 2 - Math.floor(Math.log10(Math.abs(nilai)))));
   return nilai.toFixed(desimal).replace('.', ',');
 }
 

@@ -63,3 +63,10 @@ test('format', () => {
   assert.strictEqual(formatPersen(0.001), '0,1 %');
   assert.strictEqual(formatPersen(0.1), '10 %');
 });
+
+test('nilai kecil tidak tampil sebagai nol', () => {
+  assert.strictEqual(formatAngka(0.000286, 3), '0,000286');
+  assert.strictEqual(formatAngka(0.0015, 3), '0,00150');
+  assert.strictEqual(formatAngka(0.012, 3), '0,012');
+  assert.strictEqual(formatAngka(0, 3), '0,000');
+});

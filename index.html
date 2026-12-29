@@ -44,6 +44,7 @@
     background: var(--bidang); border: 1px solid var(--garis); border-radius: 4px; cursor: pointer;
   }
   .mode label:hover { border-color: var(--tinta); }
+  .mode label:active { background: var(--air-muda); }
   .mode label:has(input:checked) { border: 2px solid var(--tinta); font-weight: 600; }
   input[type="radio"] { accent-color: var(--tinta); cursor: pointer; }
 
@@ -165,8 +166,14 @@
       <polyline fill="none" stroke="var(--beton)" stroke-width="6" stroke-linejoin="round"
         points="${tengah - lebarAtas},${puncak} ${tengah - setengah},${dasar} ${tengah + setengah},${dasar} ${tengah + lebarAtas},${puncak}"/>
       <text x="8" y="28">H = ${tulis('H', H)}</text>
-      <text x="${tengah}" y="${muka - 8}" text-anchor="middle">h = ${tulis('h', h)}</text>
-      <text x="${tengah}" y="${dasar + 28}" text-anchor="middle">b = ${formatAngka(b, 2)} m</text>`;
+      <text x="${tengah}" y="${muka - 12}" text-anchor="middle">h = ${tulis('h', h)}</text>
+      <text x="${tengah}" y="${dasar + 36}" text-anchor="middle">b = ${formatAngka(b, 2)} m</text>`;
+    // Kotak putih di belakang tiap label agar garis dinding tidak mencoretnya di saluran sempit.
+    for (const teks of el('gambar').querySelectorAll('text')) {
+      const k = teks.getBBox();
+      teks.insertAdjacentHTML('beforebegin',
+        `<rect x="${k.x - 4}" y="${k.y}" width="${k.width + 8}" height="${k.height}" fill="var(--bidang)"/>`);
+    }
   }
 
   function kosongkan(pesan) {

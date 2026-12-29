@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { hitungPenampang, bulatkanAtas } = require('./hitung.js');
+const { hitungPenampang, bulatkanAtas, cariTinggiAir } = require('./hitung.js');
 
 const dasar = { b: 0.6, h: 0.4, z: 1, S: 0.001, n: 0.013, w: 0.15 };
 const dekat = (a, b, tol = 0.0005) => assert.ok(Math.abs(a - b) < tol, `${a} != ${b}`);
@@ -24,4 +24,17 @@ test('pembulatan H', () => {
 
 test('hasil meluap menjadi null', () => {
   assert.strictEqual(hitungPenampang({ ...dasar, b: 1e308, h: 1e308 }), null);
+});
+
+test('biseksi mengembalikan h semula', () => {
+  const { Q } = hitungPenampang(dasar);
+  dekat(cariTinggiAir({ ...dasar, Q }), 0.4, 1e-6);
+});
+
+test('debit sangat besar dan sangat kecil', () => {
+  for (const Q of [1000, 1e-6]) {
+    const h = cariTinggiAir({ ...dasar, Q });
+    assert.ok(h > 0);
+    dekat(hitungPenampang({ ...dasar, h }).Q / Q, 1, 1e-6);
+  }
 });

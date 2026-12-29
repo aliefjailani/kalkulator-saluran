@@ -17,6 +17,24 @@ function hitungPenampang({ b, h, z, S, n, w }) {
   return Object.values(hasil).every(Number.isFinite) ? hasil : null;
 }
 
+// Debit naik terus seiring h, jadi h untuk debit tertentu bisa dicari dengan biseksi.
+function cariTinggiAir({ Q, b, z, S, n }) {
+  // w tidak memengaruhi debit; diisi 0 agar H tetap berupa angka.
+  const debit = (h) => hitungPenampang({ b, h, z, S, n, w: 0 })?.Q;
+
+  let bawah = 0;
+  let atas = 1;
+  for (let i = 0; i < 60 && debit(atas) < Q; i++) atas *= 2;
+  if (!(debit(atas) >= Q)) return null;
+
+  for (let i = 0; i < 200; i++) {
+    const tengah = (bawah + atas) / 2;
+    if (debit(tengah) < Q) bawah = tengah;
+    else atas = tengah;
+  }
+  return atas;
+}
+
 if (typeof module !== 'undefined') {
-  module.exports = { hitungPenampang, bulatkanAtas };
+  module.exports = { hitungPenampang, bulatkanAtas, cariTinggiAir };
 }

@@ -1,6 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { hitungPenampang, bulatkanAtas, cariTinggiAir } = require('./hitung.js');
+const {
+  hitungPenampang, bulatkanAtas, cariTinggiAir,
+  bacaAngka, periksaMasukan, formatAngka, formatPersen,
+} = require('./hitung.js');
 
 const dasar = { b: 0.6, h: 0.4, z: 1, S: 0.001, n: 0.013, w: 0.15 };
 const dekat = (a, b, tol = 0.0005) => assert.ok(Math.abs(a - b) < tol, `${a} != ${b}`);
@@ -37,4 +40,26 @@ test('debit sangat besar dan sangat kecil', () => {
     assert.ok(h > 0);
     dekat(hitungPenampang({ ...dasar, h }).Q / Q, 1, 1e-6);
   }
+});
+
+test('baca angka', () => {
+  assert.strictEqual(bacaAngka('0,60'), 0.6);
+  assert.strictEqual(bacaAngka('0.60'), 0.6);
+  assert.strictEqual(bacaAngka(' 1 '), 1);
+  assert.strictEqual(bacaAngka('-1'), -1);
+  for (const t of ['', 'abc', '1.000,5', '1,2,3', '1e3']) assert.strictEqual(bacaAngka(t), null, t);
+});
+
+test('periksa masukan', () => {
+  assert.deepStrictEqual(periksaMasukan(dasar, 'h'), []);
+  assert.deepStrictEqual(periksaMasukan({ ...dasar, z: 0, w: 0 }, 'h'), []);
+  assert.deepStrictEqual(periksaMasukan({ ...dasar, b: 0, S: null }, 'h'), ['b', 'S']);
+  assert.deepStrictEqual(periksaMasukan({ ...dasar, h: null, Q: 0.3 }, 'Q'), []);
+  assert.deepStrictEqual(periksaMasukan({ ...dasar, Q: null }, 'Q'), ['Q']);
+});
+
+test('format', () => {
+  assert.strictEqual(formatAngka(0.91587, 3), '0,916');
+  assert.strictEqual(formatPersen(0.001), '0,1 %');
+  assert.strictEqual(formatPersen(0.1), '10 %');
 });

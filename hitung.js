@@ -35,6 +35,39 @@ function cariTinggiAir({ Q, b, z, S, n }) {
   return atas;
 }
 
+// Koma atau titik sebagai desimal, tanpa pemisah ribuan. Selain itu dianggap tidak sah.
+function bacaAngka(teks) {
+  const bersih = String(teks).trim();
+  if (!/^[+-]?(\d+([.,]\d*)?|[.,]\d+)$/.test(bersih)) return null;
+  const nilai = Number(bersih.replace(',', '.'));
+  return Number.isFinite(nilai) ? nilai : null;
+}
+
+function periksaMasukan(nilai, mode) {
+  const lebihDariNol = (x) => x > 0;
+  const tidakNegatif = (x) => x >= 0;
+  const aturan = {
+    b: lebihDariNol,
+    [mode === 'Q' ? 'Q' : 'h']: lebihDariNol,
+    z: tidakNegatif,
+    S: lebihDariNol,
+    n: lebihDariNol,
+    w: tidakNegatif,
+  };
+  return Object.keys(aturan).filter((k) => typeof nilai[k] !== 'number' || !aturan[k](nilai[k]));
+}
+
+function formatAngka(nilai, desimal) {
+  return nilai.toFixed(desimal).replace('.', ',');
+}
+
+function formatPersen(S) {
+  return `${String(Number((S * 100).toPrecision(5))).replace('.', ',')} %`;
+}
+
 if (typeof module !== 'undefined') {
-  module.exports = { hitungPenampang, bulatkanAtas, cariTinggiAir };
+  module.exports = {
+    hitungPenampang, bulatkanAtas, cariTinggiAir,
+    bacaAngka, periksaMasukan, formatAngka, formatPersen,
+  };
 }
